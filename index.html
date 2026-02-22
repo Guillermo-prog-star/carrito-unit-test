@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Carrito Sencillo</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>Mini Shop</h1>
+    <p>Catálogo (Paso 1)</p>
+  </header>
+
+  <main class="layout">
+    <section>
+      <h2 class="section-title">Productos</h2>
+      <div id="productGrid" class="grid"></div>
+    </section>
+
+    <!-- Paso 2: aquí pondremos el carrito -->
+    <aside class="cart-panel">
+  <div class="cart-header">
+    <h2 class="section-title">Carrito</h2>
+    <button id="btnClear" type="button">Vaciar</button>
+  </div>
+
+  <div id="cartEmpty" class="muted">Carrito vacío.</div>
+
+  <ul id="cartList" class="cart-list" aria-live="polite"></ul>
+
+  <div class="cart-footer">
+    <span class="muted">Subtotal</span>
+    <strong id="cartSubtotal">$0</strong>
+  </div>
+</aside>
+  </main>
+
+<script src="./js/cart.js"></script>
+<script src="./js/ui.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
