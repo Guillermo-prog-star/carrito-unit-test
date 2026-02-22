@@ -1,5 +1,4 @@
 (function (root, factory) {
-  // UMD simple: funciona en navegador (window.CartCore) y en Jest (module.exports)
   if (typeof module === "object" && module.exports) {
     module.exports = factory();
   } else {
@@ -8,6 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   const STORAGE_KEY = "mini_shop_cart_v1";
 
+  // --- Validaciones y Utilidades ---
   const isValidCartItem = (x) =>
     x &&
     typeof x === "object" &&
@@ -31,17 +31,13 @@
       }));
   };
 
+  // --- Lógica de Negocio (Pura) ---
   const addToCart = (cart, product) => {
     const existing = cart.find((i) => i.id === product.id);
     if (!existing) {
-      return [
-        ...cart,
-        { id: product.id, nombre: product.nombre, precio: product.precio, cantidad: 1 },
-      ];
+      return [...cart, { id: product.id, nombre: product.nombre, precio: product.precio, cantidad: 1 }];
     }
-    return cart.map((i) =>
-      i.id === product.id ? { ...i, cantidad: i.cantidad + 1 } : i
-    );
+    return incQty(cart, product.id);
   };
 
   const removeFromCart = (cart, productId) => cart.filter((i) => i.id !== productId);
@@ -50,7 +46,18 @@
 
   const calcSubtotal = (cart) => cart.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
 
-  // Storage “inyectable”: para tests pasamos un storage fake (mock)
+  const incQty = (cart, productId) =>
+    cart.map((i) => (i.id === productId ? { ...i, cantidad: i.cantidad + 1 } : i));
+
+  const decQty = (cart, productId) => {
+    const item = cart.find((i) => i.id === productId);
+    if (!item) return cart;
+    if (item.cantidad <= 1) return removeFromCart(cart, productId);
+    
+    return cart.map((i) => (i.id === productId ? { ...i, cantidad: i.cantidad - 1 } : i));
+  };
+
+  // --- Persistencia ---
   const saveCart = (storage, cart) => {
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(cart));
@@ -70,11 +77,14 @@
     }
   };
 
+  // --- Exportación Única ---
   return {
     STORAGE_KEY,
     sanitizeCart,
     addToCart,
     removeFromCart,
+    incQty,
+    decQty,
     clearCart,
     calcSubtotal,
     saveCart,

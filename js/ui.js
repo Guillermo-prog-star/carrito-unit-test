@@ -5,28 +5,41 @@
     root.CartUI = factory(root.CartCore);
   }
 })(typeof self !== "undefined" ? self : this, function (CartCore) {
+  
   const formatCOP = (value) =>
     new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(value);
 
+  // Versión única y corregida con botones de incremento/decremento
   const cartItemHTML = (item) => {
     const totalItem = item.precio * item.cantidad;
     return `
       <li class="cart-item" data-id="${item.id}">
-        <div>
+        <div class="cart-item-info">
           <h4>${item.nombre}</h4>
           <p class="meta">
-            Unit: ${formatCOP(item.precio)} · Cant: ${item.cantidad} · Total: <strong>${formatCOP(totalItem)}</strong>
+            Unit: ${formatCOP(item.precio)} · 
+            Cant: <strong>${item.cantidad}</strong> · 
+            Total: <strong>${formatCOP(totalItem)}</strong>
           </p>
+
+          <div class="qty-row">
+            <button type="button" data-action="dec" aria-label="Disminuir cantidad de ${item.nombre}">-</button>
+            <button type="button" data-action="inc" aria-label="Aumentar cantidad de ${item.nombre}">+</button>
+          </div>
         </div>
 
-        <button type="button" data-action="remove" aria-label="Eliminar ${item.nombre}">
+        <button type="button" class="btn-remove" data-action="remove" aria-label="Eliminar ${item.nombre}">
           Eliminar
         </button>
       </li>
     `;
   };
 
-  // Recibe document para facilitar test en jsdom
+  /**
+   * Renderiza el carrito en el DOM.
+   * @param {Array} cart - Estado actual del carrito.
+   * @param {Document} doc - Referencia al documento (inyectable para JSDOM).
+   */
   const renderCart = (cart, doc = document) => {
     const list = doc.getElementById("cartList");
     const empty = doc.getElementById("cartEmpty");
